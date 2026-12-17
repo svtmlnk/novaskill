@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaSkill — отчёт по отделу продаж</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <div id="dashboard">
+
+    <!-- ============ РАЗДЕЛ: ОТЧЁТ ============ -->
+    <section class="page" id="page-report" data-page="report">
+      <header class="page-head">
+        <h1 class="page-title">Отчёт по продажам</h1>
+        <p class="page-sub" id="report-period-label">Июнь–август 2026 · условные CRM, телефония и платформа курса</p>
+      </header>
+
+      <div class="card card--report">
+        <div class="seg" id="period-switch" role="tablist" aria-label="Период">
+          <button class="seg-btn" data-period="june">Июнь</button>
+          <button class="seg-btn" data-period="july">Июль</button>
+          <button class="seg-btn active" data-period="august">Август</button>
+        </div>
+        <p class="hint">При переключении периода меняются ключевые показатели и график.</p>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="chart-block">
+          <h2 class="block-title">Динамика потока по месяцам</h2>
+          <div class="chart-wrap" id="flow-chart"></div>
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-warm"></i>Новые тёплые контакты в день</span>
+            <span class="legend-item"><i class="dot dot-hot"></i>Горячие заявки в день</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card--speed">
+        <h2 class="block-title">Скорость обработки</h2>
+        <div class="kpi-grid kpi-4">
+          <div class="kpi"><span class="kpi-value">8 ч 40 мин</span><span class="kpi-label">медиана первого касания</span></div>
+          <div class="kpi"><span class="kpi-value">6 %</span><span class="kpi-label">получают ответ за 15 минут</span></div>
+          <div class="kpi"><span class="kpi-value">34 %</span><span class="kpi-label">получают ответ за 3 рабочих часа</span></div>
+          <div class="kpi"><span class="kpi-value">65 %</span><span class="kpi-label">сначала отвечает только автоматика</span></div>
+        </div>
+        <p class="note">Поток работает 7 дней в неделю. 64 % контактов приходят с 18:30 до 22:30, пиковая нагрузка запуска обычно длится 2 дня: до 690 контактов и 86 горячих заявок в сутки.</p>
+      </div>
+    </section>
+
+    <!-- ============ РАЗДЕЛ: ДАННЫЕ ============ -->
+    <section class="page" id="page-data" data-page="data" hidden>
+      <header class="page-head">
+        <h1 class="page-title">Данные и расчёт штата</h1>
+        <p class="page-sub">Текущая аутсорсинговая команда и воронка</p>
+      </header>
+
+      <div class="card card--table">
+        <h2 class="block-title">Текущая аутсорсинговая команда</h2>
+        <table class="tbl">
+          <tbody>
+            <tr><td>Менеджеров в штате подрядчика</td><td>12</td></tr>
+            <tr><td>Среднее количество менеджеров в смене</td><td>9,2</td></tr>
+            <tr><td>Попыток звонка на менеджера в день</td><td>96</td></tr>
+            <tr><td>Сообщений на менеджера в день</td><td>118</td></tr>
+            <tr><td>Телефон полностью, включая гудки</td><td>128 минут в день</td></tr>
+            <tr><td>Зафиксированная активность</td><td>6,2 часа на менеджера в день</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card--funnel">
+        <div class="card-head">
+          <h2 class="block-title">Воронка из 100 обращений</h2>
+          <div class="seg seg-sm" id="funnel-switch" role="tablist" aria-label="Тип воронки">
+            <button class="seg-btn active" data-funnel="warm">Тёплые контакты</button>
+            <button class="seg-btn" data-funnel="hot">Горячие заявки</button>
+          </div>
+        </div>
+        <div class="funnel" id="funnel"></div>
+      </div>
+
+      <div class="card card--staff">
+        <h2 class="block-title">Расчёт собственного штата</h2>
+        <p class="note">Допущения: текущий поток требует около <b>48 часов</b> полезной работы в день; один менеджер даёт около <b>7 полезных часов</b> за смену; отдел работает без выходных; сотрудник выходит на <b>6 смен в неделю</b> (график 2/2), базовый вариант 5/2 — 5 смен в неделю. Штат с резервом на отпуска, болезни и пики: +25 %.</p>
+        <table class="tbl">
+          <tbody id="staff-table"></tbody>
+        </table>
+      </div>
+
+      <div class="card card--slider">
+        <h2 class="block-title">Сценарий: менеджеров в смене</h2>
+        <div class="slider-row">
+          <input type="range" id="shift-slider" min="4" max="14" step="0.5" value="7" aria-label="Менеджеров в смене">
+          <span class="slider-value" id="shift-value">7</span>
+        </div>
+        <div class="load-bar">
+          <div class="load-fill" id="load-fill"></div>
+        </div>
+        <div class="load-info">
+          <span id="load-text"></span>
+          <span class="status-badge" id="load-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ РАЗДЕЛ: РЕКОМЕНДАЦИЯ ============ -->
+    <section class="page" id="page-verdict" data-page="verdict" hidden>
+      <header class="page-head">
+        <h1 class="page-title">Управленческий вывод</h1>
+        <p class="page-sub">Решение о собственном отделе продаж</p>
+      </header>
+
+      <div class="card card--verdict verdict-card">
+        <h2 class="verdict-title">Переходить ли к собственной команде?</h2>
+        <p>Поток вырос с 92 до 176 тёплых контактов в день (+91 % за три месяца), доля горячих заявок растёт, а скорость реакции остаётся слабым местом: медиана первого касания 8 ч 40 мин, только 6 % клиентов получают ответ за 15 минут. При такой динамике аутсорсинг упирается в лимиты штата подрядчика и в вечерний пик.</p>
+        <button class="btn-primary" id="open-recommendation">Показать рекомендацию</button>
+      </div>
+    </section>
+
+    </div><!-- /#dashboard -->
+
+    <!-- ============ РАЗДЕЛ: О ПРОЕКТЕ ============ -->
+    <section class="page" id="page-about" data-page="about" hidden>
+      <div class="about-wrap">
+        <header class="page-head">
+          <h1 class="page-title">О проекте</h1>
+          <p class="page-sub">Интерактивный лендинг-отчёт по отделу продаж NovaSkill</p>
+        </header>
+
+        <div class="card">
+          <h2 class="block-title">Что это</h2>
+          <p class="about-text">Одностраничный интерактивный дашборд, который помогает коммерческому директору решить, стоит ли переходить от аутсорсингового отдела продаж к собственной команде и какой штат для этого потребуется. Период наблюдения — июнь–август 2026 года.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="block-title">Технологии</h2>
+          <table class="tbl">
+            <tbody>
+              <tr><td>Разметка и стили</td><td>HTML5, CSS3 (Grid, Flexbox, кастомные свойства)</td></tr>
+              <tr><td>Логика</td><td>Нативный JavaScript без библиотек и сборки</td></tr>
+              <tr><td>Графики</td><td>Рукописный SVG</td></tr>
+              <tr><td>Шрифты</td><td>Montserrat + Old Standard TT</td></tr>
+              <tr><td>Хранение</td><td>localStorage (тёмная тема)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="block-title">Что внутри</h2>
+          <table class="tbl">
+            <tbody>
+              <tr><td>Переключатель периода</td><td>Июнь, июль, август — меняются KPI и график</td></tr>
+              <tr><td>Воронка из 100</td><td>Тёплые контакты и горячие заявки</td></tr>
+              <tr><td>Сценарий смены</td><td>Слайдер менеджеров с пересчётом нагрузки</td></tr>
+              <tr><td>Рекомендация</td><td>Модальное окно с управленческим выводом</td></tr>
+              <tr><td>Темы</td><td>Светлая и тёмная, монохромная палитра</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2 class="block-title">Важно</h2>
+          <p class="about-text">Все цифры в отчёте вымышлены и собраны специально для тестового задания. Источники данных — условные CRM, телефония и платформа курса.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="block-title">Исходный код</h2>
+          <p class="about-text">Вся вёрстка, стили и скрипты открыты — проект можно посмотреть и запустить локально.</p>
+          <a class="btn-primary about-link" href="###" target="_blank" rel="noopener">Открыть GitHub-репозиторий</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="close-modal" aria-label="Закрыть">×</button>
+      <h2 id="modal-title">Рекомендация</h2>
+      <div class="modal-body">
+        <p><b>Решение: да, переходить к собственной команде.</b> Почему:</p>
+        <ul>
+          <li>Поток растёт почти вдвое за квартал и уже перегружает аутсорс: 96 звонков и 118 сообщений на менеджера в день при пиках до 690 контактов в сутки.</li>
+          <li>Коммерческая эффективность напрямую зависит от скорости: горячая воронка конвертируется 82 → 61 → 43, но 65 % обращений сначала обрабатывает автоматика, а медиана касания — 8 ч 40 мин.</li>
+          <li>Расчётная потребность — около 48 полезных часов в день. При графике 5/2 базовый штат — 10 менеджеров; с резервом на отпуска, болезни и пики — 12–13.</li>
+        </ul>
+        <p><b>Способ перехода:</b> собрать штат из 10–13 менеджеров, первые 2 недели работать параллельно с подрядчиком (передача базы и скриптов), ввести сменный график 2/2 с усилением смены в вечерний пик 18:30–22:30, настроить SLA первого касания 15 минут и контроль в CRM.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Разделы">
+    <button class="tab tab-desk active" id="desk-home" aria-label="Главная">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11.5 12 3l9 8.5M5 10v10h14V10"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="tab tab-desk" id="desk-about" aria-label="О проекте">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>
+      <span>О проекте</span>
+    </button>
+    <button class="tab active" data-nav="report">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Отчёт</span>
+    </button>
+    <button class="tab" data-nav="data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>
+      <span>Данные</span>
+    </button>
+    <button class="tab" data-nav="verdict">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+      <span>Вывод</span>
+    </button>
+    <button class="tab" data-nav="about">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>
+      <span>О проекте</span>
+    </button>
+    <button class="tab tab-theme" id="theme-toggle" aria-label="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      <span>Тема</span>
+    </button>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
